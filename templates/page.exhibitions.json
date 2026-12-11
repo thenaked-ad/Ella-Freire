@@ -21,7 +21,7 @@
             "note": "",
             "link": "https://affordableartfair.com/fairs/boston/",
             "link_text": "Event details",
-            "is_next": true,
+            "is_next": false,
             "is_past": true
           }
         },
@@ -34,7 +34,7 @@
             "note": "",
             "link": "https://www.artmiami.com",
             "link_text": "Event details",
-            "is_next": true,
+            "is_next": false,
             "is_past": true
           }
         },
