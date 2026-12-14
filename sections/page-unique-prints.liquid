@@ -60,7 +60,8 @@
             assign href = p.url
           endif
           if href == blank and enquiry_to != blank
-            assign href = 'mailto:' | append: enquiry_to | append: '?subject=Enquiry: ' | append: block.settings.title | url_encode
+            assign subj = 'Enquiry: ' | append: block.settings.title | url_encode
+            assign href = 'mailto:' | append: enquiry_to | append: '?subject=' | append: subj
           endif
         -%}
         <a class="uniq reveal"{% if href != blank %} href="{{ href }}"{% endif %} {{ block.shopify_attributes }}>
