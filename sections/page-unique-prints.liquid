@@ -1,60 +1,49 @@
 {%- comment -%}
-  Unique (one-off) prints.
+  Unique (one-off) prints, built to Oz's layout: cream hero with the new copy,
+  then the framed prints three to a row, with the code and price on one line
+  above the title. Six blocks maximum, as asked.
 
-  Each print is a block, so Oz can add, reorder and retire them in the theme
-  editor without touching code. A block shows a picked image, or falls back to
-  a theme asset named in "Image file" - that is how the first three are set up,
-  so the page is complete before anything is uploaded. Picking an image always
-  wins over the asset.
+  Each print is a block, so Oz can add, reorder and retire pieces in the theme
+  editor without touching code. A block uses a picked image, or falls back to a
+  theme asset named in "Image file" - that is how the first three are seeded, so
+  the page is complete before anything is uploaded. Picking an image always wins.
 
-  A block can point at a real Shopify product; when it does, the card takes the
-  product's link, price and availability, so a sold piece marks itself. With no
-  product it is a showcase card that opens an enquiry email instead.
+  A block can point at a real product, and then the card takes that product's
+  link, price and availability, so a sold piece marks itself. With no product it
+  is a showcase card, linking wherever "Link" points or opening an enquiry.
 {%- endcomment -%}
 {%- assign enquiry_to = section.settings.enquiry_email | default: settings.contact_email -%}
 
-<section class="page-hero page-hero--pan">
-  {% render 'globe-deco', size: 340, opacity: 0.09, color: '#fff', style: 'top:-10%;right:-4%' %}
+<section class="page-hero">
+  {% render 'globe-deco', size: 340, opacity: 0.06, style: 'top:-10%;right:-4%' %}
   <div class="container" style="position:relative">
-    <span class="eyebrow light">{{ section.settings.eyebrow }}</span>
+    {%- if section.settings.eyebrow != blank -%}<span class="eyebrow">{{ section.settings.eyebrow }}</span>{%- endif -%}
     <h1 class="h1">{{ section.settings.headline | default: page.title }}</h1>
-    {%- if section.settings.intro != blank -%}<p class="lede">{{ section.settings.intro }}</p>{%- endif -%}
+    {%- if section.settings.intro != blank -%}
+      <p class="page-hero__quote" style="margin-top:18px">{{ section.settings.intro }}</p>
+    {%- endif -%}
   </div>
 </section>
-
-{%- if section.settings.hero_image != blank or section.settings.hero_asset != blank -%}
-<section class="section section--tight" style="padding-bottom:0">
-  <div class="container">
-    <div class="uniq-hero reveal">
-      {%- if section.settings.hero_image != blank -%}
-        <img src="{{ section.settings.hero_image | image_url: width: 1600 }}" srcset="{%- render 'srcset', image: section.settings.hero_image, widths: '800,1200,1600,2000' -%}" sizes="(max-width:768px) 100vw, 1320px" alt="{{ section.settings.headline | escape }}" width="1600" height="1066" loading="eager">
-      {%- else -%}
-        <img src="{{ section.settings.hero_asset | asset_url }}" alt="{{ section.settings.headline | escape }}" width="1600" height="1066" loading="eager">
-      {%- endif -%}
-    </div>
-  </div>
-</section>
-{%- endif -%}
 
 {%- assign body = page.content | default: section.settings.body -%}
 {%- if body != blank -%}
-<section class="section">
-  <div class="narrow">
-    <div class="rte reveal" style="text-align:center">{{ body }}</div>
-  </div>
+<section class="section section--tight" style="padding-bottom:0">
+  <div class="narrow"><div class="rte reveal">{{ body }}</div></div>
 </section>
 {%- endif -%}
 
 {%- assign prints = section.blocks | where: 'type', 'print' -%}
 {%- if prints.size > 0 -%}
-<section class="section" style="padding-top:0">
+<section class="section">
   <div class="container">
-    <div class="section__head reveal">
-      <div>
-        {%- if section.settings.grid_eyebrow != blank -%}<span class="eyebrow">{{ section.settings.grid_eyebrow }}</span>{%- endif -%}
-        <h2 class="h2">{{ section.settings.grid_heading }}</h2>
+    {%- if section.settings.grid_heading != blank or section.settings.grid_eyebrow != blank -%}
+      <div class="section__head reveal">
+        <div>
+          {%- if section.settings.grid_eyebrow != blank -%}<span class="eyebrow">{{ section.settings.grid_eyebrow }}</span>{%- endif -%}
+          {%- if section.settings.grid_heading != blank -%}<h2 class="h2">{{ section.settings.grid_heading }}</h2>{%- endif -%}
+        </div>
       </div>
-    </div>
+    {%- endif -%}
     <div class="uniq-grid">
       {%- for block in prints -%}
         {%- liquid
@@ -74,44 +63,39 @@
             assign href = 'mailto:' | append: enquiry_to | append: '?subject=Enquiry: ' | append: block.settings.title | url_encode
           endif
         -%}
-        <a class="uniq reveal"{% if href != blank %} href="{{ href }}"{% endif %}{% if is_sold %} aria-disabled="true"{% endif %} {{ block.shopify_attributes }}>
+        <a class="uniq reveal"{% if href != blank %} href="{{ href }}"{% endif %} {{ block.shopify_attributes }}>
           <div class="uniq__media{% if is_sold %} is-sold{% endif %}">
             {%- if block.settings.image != blank -%}
-              <img src="{{ block.settings.image | image_url: width: 900 }}" srcset="{%- render 'srcset', image: block.settings.image, widths: '450,700,900,1200' -%}" sizes="(max-width:768px) 100vw, 33vw" alt="{{ block.settings.title | escape }}" width="900" height="1358" loading="lazy">
+              <img src="{{ block.settings.image | image_url: width: 900 }}" srcset="{%- render 'srcset', image: block.settings.image, widths: '450,700,900,1200' -%}" sizes="(max-width:768px) 50vw, 33vw" alt="{{ block.settings.title | escape }}" width="900" height="1358" loading="lazy">
             {%- elsif block.settings.image_asset != blank -%}
               <img src="{{ block.settings.image_asset | asset_url }}" alt="{{ block.settings.title | escape }}" width="900" height="1358" loading="lazy">
             {%- elsif p != blank and p.featured_image -%}
               <img src="{{ p.featured_image | image_url: width: 900 }}" alt="{{ block.settings.title | default: p.title | escape }}" width="900" height="1358" loading="lazy">
             {%- endif -%}
+            {%- comment -%} Only the states that change what a buyer can do get a marker. {%- endcomment -%}
             {%- if is_sold -%}
               <span class="uniq__flag uniq__flag--sold">{{ section.settings.sold_label }}</span>
             {%- elsif block.settings.status == 'reserved' -%}
               <span class="uniq__flag uniq__flag--held">{{ section.settings.reserved_label }}</span>
-            {%- else -%}
-              <span class="uniq__flag">{{ section.settings.unique_label }}</span>
             {%- endif -%}
           </div>
           <div class="uniq__body">
-            <div>
+            <div class="uniq__row">
               {%- if block.settings.code != blank -%}<span class="uniq__code">{{ block.settings.code }}</span>{%- endif -%}
-              <div class="uniq__title">{{ block.settings.title | default: p.title }}</div>
-              {%- capture meta -%}
-                {%- if block.settings.size != blank -%}{{ block.settings.size }}{%- endif -%}
-                {%- if block.settings.note != blank -%}{% if block.settings.size != blank %} &middot; {% endif %}{{ block.settings.note }}{%- endif -%}
-              {%- endcapture -%}
-              {%- if meta != blank -%}<div class="uniq__meta">{{ meta }}</div>{%- endif -%}
+              <span class="uniq__price">
+                {%- if is_sold -%}
+                  <span class="uniq__pos">{{ section.settings.sold_label }}</span>
+                {%- elsif p != blank -%}
+                  {{ p.price | money_without_trailing_zeros }}
+                {%- elsif block.settings.price != blank -%}
+                  {{ block.settings.price }}
+                {%- else -%}
+                  <span class="uniq__pos">{{ section.settings.poa_label }}</span>
+                {%- endif -%}
+              </span>
             </div>
-            <div class="uniq__price">
-              {%- if is_sold -%}
-                <span class="uniq__pos">{{ section.settings.sold_label }}</span>
-              {%- elsif p != blank -%}
-                {{ p.price | money_without_trailing_zeros }}
-              {%- elsif block.settings.price != blank -%}
-                {{ block.settings.price }}
-              {%- else -%}
-                <span class="uniq__pos">{{ section.settings.poa_label }}</span>
-              {%- endif -%}
-            </div>
+            <div class="uniq__title">{{ block.settings.title | default: p.title }}</div>
+            {%- if block.settings.note != blank -%}<div class="uniq__meta">{{ block.settings.note }}</div>{%- endif -%}
           </div>
         </a>
       {%- endfor -%}
@@ -120,34 +104,8 @@
 </section>
 {%- endif -%}
 
-{%- assign details = section.blocks | where: 'type', 'detail' -%}
-{%- if details.size > 0 -%}
-<section class="section bg-sec">
-  <div class="container">
-    <div class="section__head reveal">
-      <div>
-        {%- if section.settings.detail_eyebrow != blank -%}<span class="eyebrow">{{ section.settings.detail_eyebrow }}</span>{%- endif -%}
-        <h2 class="h2">{{ section.settings.detail_heading }}</h2>
-        {%- if section.settings.detail_text != blank -%}<p class="lede" style="margin-top:14px;max-width:620px">{{ section.settings.detail_text }}</p>{%- endif -%}
-      </div>
-    </div>
-    <div class="uniq-details">
-      {%- for block in details -%}
-        <figure class="uniq-detail reveal" {{ block.shopify_attributes }}>
-          {%- if block.settings.image != blank -%}
-            <img src="{{ block.settings.image | image_url: width: 900 }}" srcset="{%- render 'srcset', image: block.settings.image, widths: '450,700,900' -%}" sizes="(max-width:768px) 100vw, 33vw" alt="{{ block.settings.caption | escape }}" width="900" height="900" loading="lazy">
-          {%- elsif block.settings.image_asset != blank -%}
-            <img src="{{ block.settings.image_asset | asset_url }}" alt="{{ block.settings.caption | escape }}" width="900" height="900" loading="lazy">
-          {%- endif -%}
-          {%- if block.settings.caption != blank -%}<figcaption>{{ block.settings.caption }}</figcaption>{%- endif -%}
-        </figure>
-      {%- endfor -%}
-    </div>
-  </div>
-</section>
-{%- endif -%}
-
-{%- if section.settings.cta_heading != blank -%}
+{%- comment -%} Off by default: Oz's layout stops at the grid. {%- endcomment -%}
+{%- if section.settings.show_enquiry and section.settings.cta_heading != blank -%}
 <section class="section uniq-cta">
   {% render 'globe-deco', size: 420, opacity: 0.1, color: '#fff', style: 'right:-90px;bottom:-160px' %}
   <div class="container" style="position:relative">
@@ -165,25 +123,19 @@
 {
   "name": "Unique prints page",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "One of one" },
-    { "type": "text", "id": "headline", "label": "Headline", "default": "Unique prints" },
-    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Single editions, hand finished in the studio. Once a piece is gone, it is gone." },
-    { "type": "header", "content": "Opening image" },
-    { "type": "image_picker", "id": "hero_image", "label": "Image" },
-    { "type": "text", "id": "hero_asset", "label": "Image file", "info": "A file already in the theme, used only until an image is picked above.", "default": "unique-room.jpg" },
-    { "type": "richtext", "id": "body", "label": "Introduction", "info": "Used when the page itself has no content.", "default": "<p>Alongside the limited editions, Ella makes a small number of one-off pieces: a single print of a single colourway, finished by hand with gold leaf and never repeated. Each one is signed, framed and sold once.</p>" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Unique prints" },
+    { "type": "text", "id": "headline", "label": "Headline", "default": "Once Upon a Time" },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Discover Ella Freire's collection of unique, one-off prints, no editions, no repeats, just one opportunity to own something truly original." },
+    { "type": "richtext", "id": "body", "label": "Extra text", "info": "Optional, shown under the heading. The page's own content is used instead when it has any." },
     { "type": "header", "content": "The prints" },
-    { "type": "text", "id": "grid_eyebrow", "label": "Eyebrow", "default": "Available now" },
-    { "type": "text", "id": "grid_heading", "label": "Heading", "default": "Each one made once" },
-    { "type": "text", "id": "unique_label", "label": "Badge: unique", "default": "1 of 1" },
+    { "type": "paragraph", "content": "Three to a row, six pieces maximum. Add a Unique print block for each piece." },
+    { "type": "text", "id": "grid_eyebrow", "label": "Eyebrow above the grid", "info": "Optional." },
+    { "type": "text", "id": "grid_heading", "label": "Heading above the grid", "info": "Optional." },
     { "type": "text", "id": "reserved_label", "label": "Badge: reserved", "default": "Reserved" },
     { "type": "text", "id": "sold_label", "label": "Badge: sold", "default": "Sold" },
     { "type": "text", "id": "poa_label", "label": "Shown when there is no price", "default": "Price on request" },
-    { "type": "header", "content": "Detail strip" },
-    { "type": "text", "id": "detail_eyebrow", "label": "Eyebrow", "default": "In the studio" },
-    { "type": "text", "id": "detail_heading", "label": "Heading", "default": "Finished by hand" },
-    { "type": "textarea", "id": "detail_text", "label": "Text", "default": "Gold leaf is laid by hand over the lettering, so no two pieces catch the light in quite the same way." },
-    { "type": "header", "content": "Enquiry" },
+    { "type": "header", "content": "Enquiry band" },
+    { "type": "checkbox", "id": "show_enquiry", "label": "Show the enquiry band under the prints", "default": false },
     { "type": "text", "id": "cta_heading", "label": "Heading", "default": "Looking for something in particular?" },
     { "type": "textarea", "id": "cta_text", "label": "Text", "default": "Tell me the destination and the colours you have in mind, and I will let you know what is coming out of the studio." },
     { "type": "text", "id": "cta_button", "label": "Button", "default": "Make an enquiry" },
@@ -194,28 +146,18 @@
     {
       "type": "print",
       "name": "Unique print",
+      "limit": 6,
       "settings": [
-        { "type": "text", "id": "title", "label": "Title", "default": "London" },
-        { "type": "text", "id": "code", "label": "Destination code", "default": "LON" },
-        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Title", "info": "As shown under the print, e.g. London (Split Tag)." },
+        { "type": "text", "id": "code", "label": "Destination code", "info": "e.g. LON" },
+        { "type": "image_picker", "id": "image", "label": "Image", "info": "The framed print." },
         { "type": "text", "id": "image_asset", "label": "Image file", "info": "A file already in the theme, used only until an image is picked above." },
-        { "type": "text", "id": "size", "label": "Size", "info": "Optional, e.g. 70 x 100cm framed." },
-        { "type": "text", "id": "note", "label": "Note", "info": "Optional, e.g. Gold leaf on cobalt." },
-        { "type": "text", "id": "price", "label": "Price", "info": "Optional. Typed as you want it shown, e.g. £1,800. Ignored when a product is chosen below." },
+        { "type": "text", "id": "note", "label": "Line under the title", "default": "Pan Am · Unique print" },
+        { "type": "text", "id": "price", "label": "Price", "info": "Typed as you want it shown, e.g. £1,800. Ignored when a product is chosen below; left empty it reads \"Price on request\"." },
         { "type": "select", "id": "status", "label": "Status", "default": "available",
           "options": [ { "value": "available", "label": "Available" }, { "value": "reserved", "label": "Reserved" }, { "value": "sold", "label": "Sold" } ] },
         { "type": "product", "id": "product", "label": "Product", "info": "Optional. Link the card to a real product and it takes its price, link and availability." },
         { "type": "url", "id": "link", "label": "Link", "info": "Optional. Used when no product is chosen. With neither, the card opens an enquiry email." }
-      ]
-    },
-    {
-      "type": "detail",
-      "name": "Detail photo",
-      "limit": 6,
-      "settings": [
-        { "type": "image_picker", "id": "image", "label": "Image" },
-        { "type": "text", "id": "image_asset", "label": "Image file", "info": "A file already in the theme, used only until an image is picked above." },
-        { "type": "text", "id": "caption", "label": "Caption" }
       ]
     }
   ],

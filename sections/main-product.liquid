@@ -54,7 +54,24 @@
 {%- assign code = code | strip -%}
 {%- capture edition -%}{%- render 'edition-size', product: product -%}{%- endcapture -%}
 {%- assign edition = edition | strip | times: 1 -%}
-<section class="product">
+{%- comment -%}
+  One large image across the top, for the unique prints: Oz's layout for those
+  pages opens on the piece in a room. It takes one of the product's own images
+  by position, so nothing extra has to be uploaded. Off unless a template sets
+  it, so ordinary product pages are untouched.
+{%- endcomment -%}
+{%- assign mh_n = section.settings.masthead_index | default: 0 | times: 1 -%}
+{%- assign mh_img = nil -%}
+{%- if mh_n > 0 -%}
+  {%- assign mh_i = mh_n | minus: 1 -%}
+  {%- assign mh_img = product.images[mh_i] -%}
+{%- endif -%}
+{%- if mh_img != blank -%}
+<div class="product-masthead">
+  <img src="{{ mh_img | image_url: width: 2000 }}" srcset="{%- render 'srcset', image: mh_img, widths: '800,1200,1600,2000' -%}" sizes="100vw" alt="{{ mh_img.alt | default: product.title | escape }}" width="2000" height="1333" loading="eager" fetchpriority="high">
+</div>
+{%- endif -%}
+<section class="product{% if mh_img != blank %} product--masthead{% endif %}">
   <div class="container">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="{{ routes.root_url }}">Home</a><span>/</span>
@@ -203,17 +220,75 @@
 {
   "name": "Product",
   "settings": [
-    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show Buy it now / Shop Pay button", "default": true, "info": "Express checkout under Add to Cart, as on the current site." },
-    { "type": "text", "id": "enquiry_email", "label": "Enquiry email", "info": "Leave empty to use the contact email in Theme settings > Brand." },
-    { "type": "header", "content": "Destination code" },
-    { "type": "paragraph", "content": "The three-letter code above the title is controlled in Theme settings > Product data, so it stays consistent with the collection pages." },
-    { "type": "header", "content": "Detail lines" },
-    { "type": "paragraph", "content": "Shown under the title and beneath the Add to Cart button. Leave any line empty to remove it." },
-    { "type": "text", "id": "meta_1", "label": "Detail line 1", "default": "Printed onto archival fine art paper" },
-    { "type": "text", "id": "meta_2", "label": "Detail line 2", "default": "Signed & numbered" },
-    { "type": "text", "id": "trust_1", "label": "Reassurance 1", "default": "Made to order, 3-4 weeks" },
-    { "type": "text", "id": "trust_2", "label": "Reassurance 2", "default": "Certificate of authenticity" },
-    { "type": "text", "id": "trust_3", "label": "Reassurance 3", "default": "Licensed artwork" }
+    {
+      "type": "range",
+      "id": "masthead_index",
+      "label": "Masthead image",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "default": 0,
+      "info": "Which of the product's images to show full width above the page. 0 shows none."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "Show Buy it now / Shop Pay button",
+      "default": true,
+      "info": "Express checkout under Add to Cart, as on the current site."
+    },
+    {
+      "type": "text",
+      "id": "enquiry_email",
+      "label": "Enquiry email",
+      "info": "Leave empty to use the contact email in Theme settings > Brand."
+    },
+    {
+      "type": "header",
+      "content": "Destination code"
+    },
+    {
+      "type": "paragraph",
+      "content": "The three-letter code above the title is controlled in Theme settings > Product data, so it stays consistent with the collection pages."
+    },
+    {
+      "type": "header",
+      "content": "Detail lines"
+    },
+    {
+      "type": "paragraph",
+      "content": "Shown under the title and beneath the Add to Cart button. Leave any line empty to remove it."
+    },
+    {
+      "type": "text",
+      "id": "meta_1",
+      "label": "Detail line 1",
+      "default": "Printed onto archival fine art paper"
+    },
+    {
+      "type": "text",
+      "id": "meta_2",
+      "label": "Detail line 2",
+      "default": "Signed & numbered"
+    },
+    {
+      "type": "text",
+      "id": "trust_1",
+      "label": "Reassurance 1",
+      "default": "Made to order, 3-4 weeks"
+    },
+    {
+      "type": "text",
+      "id": "trust_2",
+      "label": "Reassurance 2",
+      "default": "Certificate of authenticity"
+    },
+    {
+      "type": "text",
+      "id": "trust_3",
+      "label": "Reassurance 3",
+      "default": "Licensed artwork"
+    }
   ]
 }
 {% endschema %}

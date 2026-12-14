@@ -6,77 +6,47 @@
         "print_lon": {
           "type": "print",
           "settings": {
-            "title": "London",
+            "title": "London (Split Tag)",
             "code": "LON",
             "image_asset": "unique-lon.jpg",
-            "note": "Gold leaf on cobalt",
+            "note": "Pan Am \u00b7 Unique print",
             "status": "available"
           }
         },
         "print_mia": {
           "type": "print",
           "settings": {
-            "title": "Miami",
+            "title": "Miami (Split Tag)",
             "code": "MIA",
             "image_asset": "unique-mia.jpg",
-            "note": "Gold leaf on cobalt",
+            "note": "Pan Am \u00b7 Unique print",
             "status": "available"
           }
         },
         "print_par": {
           "type": "print",
           "settings": {
-            "title": "Paris",
+            "title": "Paris (Art Deco)",
             "code": "PAR",
             "image_asset": "unique-par.jpg",
-            "note": "Gold leaf on magenta",
+            "note": "Pan Am \u00b7 Unique print",
             "status": "available"
-          }
-        },
-        "detail_1": {
-          "type": "detail",
-          "settings": {
-            "image_asset": "unique-detail-1.jpg",
-            "caption": "Gold leaf laid over the lettering"
-          }
-        },
-        "detail_2": {
-          "type": "detail",
-          "settings": {
-            "image_asset": "unique-detail-2.jpg",
-            "caption": "Each colourway mixed for one piece"
-          }
-        },
-        "detail_3": {
-          "type": "detail",
-          "settings": {
-            "image_asset": "unique-detail-3.jpg",
-            "caption": "Signed and framed in the studio"
           }
         }
       },
       "block_order": [
         "print_lon",
         "print_mia",
-        "print_par",
-        "detail_1",
-        "detail_2",
-        "detail_3"
+        "print_par"
       ],
       "settings": {
-        "eyebrow": "One of one",
-        "headline": "Unique prints",
-        "intro": "Single editions, hand finished in the studio. Once a piece is gone, it is gone.",
-        "hero_asset": "unique-room.jpg",
-        "grid_eyebrow": "Available now",
-        "grid_heading": "Each one made once",
-        "unique_label": "1 of 1",
+        "eyebrow": "Unique prints",
+        "headline": "Once Upon a Time",
+        "intro": "Discover Ella Freire's collection of unique, one-off prints, no editions, no repeats, just one opportunity to own something truly original.",
         "reserved_label": "Reserved",
         "sold_label": "Sold",
         "poa_label": "Price on request",
-        "detail_eyebrow": "In the studio",
-        "detail_heading": "Finished by hand",
-        "detail_text": "Gold leaf is laid by hand over the lettering, so no two pieces catch the light in quite the same way.",
+        "show_enquiry": false,
         "cta_heading": "Looking for something in particular?",
         "cta_text": "Tell me the destination and the colours you have in mind, and I will let you know what is coming out of the studio.",
         "cta_button": "Make an enquiry",
