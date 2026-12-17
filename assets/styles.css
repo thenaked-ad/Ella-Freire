@@ -507,6 +507,21 @@ a.pagination__item:hover{border-color:var(--pan);color:var(--pan);}
 .details__body > p:first-of-type{font-size:16.5px;color:var(--ink);}
 /* One card: heading, the description, then the specification rows. */
 .details__card{max-width:860px;margin:0 auto;background:#fff;border-radius:var(--r-l);padding:42px 46px 34px;box-shadow:0 18px 44px rgba(18,42,77,.06);}
+/* A unique print: the room shot carries the page, so the story takes the left
+   column, and the print and its close-ups sit under the buy panel. The panel
+   stops sticking here because the images below it make the column too tall. */
+.product--masthead .product__grid{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:56px;}
+.product--masthead .buybox{position:static;}
+.product__about{min-width:0;}
+.product__about .details__card{max-width:none;margin:0;}
+.extras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;}
+.extras img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#fff;border:1px solid var(--lg);border-radius:var(--r-s);}
+@media(max-width:900px){
+  .product--masthead .product__grid{grid-template-columns:minmax(0,1fr);gap:30px;}
+  .product--masthead .product__about{order:2;}
+  .product--masthead .buybox{order:1;}
+  .extras{gap:10px;margin-top:16px;}
+}
 .details__head .h2{margin:6px 0 22px;}
 .details__body{margin-bottom:34px;}
 .spec{margin:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;column-gap:40px;}
