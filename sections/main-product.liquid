@@ -121,8 +121,8 @@
   endif
 -%}
 {%- if mh_img != blank -%}
-<div class="product-masthead">
-  <img src="{{ mh_img | image_url: width: 2000 }}" srcset="{%- render 'srcset', image: mh_img, widths: '800,1200,1600,2000' -%}" sizes="100vw" alt="{{ mh_img.alt | default: product.title | escape }}" width="2000" height="1333" loading="eager" fetchpriority="high">
+<div class="product-masthead" style="--mh-ar: {{ mh_img.aspect_ratio | default: 1.5 }}">
+  <img src="{{ mh_img | image_url: width: 2000 }}" srcset="{%- render 'srcset', image: mh_img, widths: '800,1200,1600,2000,2800' -%}" sizes="100vw" alt="{{ mh_img.alt | default: product.title | escape }}" width="{{ mh_img.width }}" height="{{ mh_img.height }}" loading="eager" fetchpriority="high">
 </div>
 {%- endif -%}
 <section class="product{% if mh_img != blank %} product--masthead{% endif %}">
@@ -221,10 +221,12 @@
           close-ups go in a small row beneath the panel.
         {%- endcomment -%}
         {%- if mh_img != blank and product.images.size > 1 -%}
-        <div class="extras">
+        {%- assign ex_n = product.images.size | minus: 1 -%}
+        {%- if ex_n > 4 -%}{%- assign ex_n = 4 -%}{%- endif -%}
+        <div class="extras" style="--n: {{ ex_n }}">
           {%- for image in product.images -%}
             {%- unless forloop.index == mh_n -%}
-              <img src="{{ image | image_url: width: 420 }}" srcset="{%- render 'srcset', image: image, widths: '280,420,640' -%}" sizes="(max-width: 900px) 30vw, 200px" alt="{{ image.alt | default: product.title | escape }}" width="420" height="420" loading="lazy">
+              <img src="{{ image | image_url: width: 420 }}" srcset="{%- render 'srcset', image: image, widths: '280,420,640' -%}" sizes="(max-width: 900px) 30vw, 200px" alt="{{ image.alt | default: product.title | escape }}" width="420" height="560" loading="lazy">
             {%- endunless -%}
           {%- endfor -%}
         </div>

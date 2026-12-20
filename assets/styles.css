@@ -514,8 +514,8 @@ a.pagination__item:hover{border-color:var(--pan);color:var(--pan);}
 .product--masthead .buybox{position:static;}
 .product__about{min-width:0;}
 .product__about .details__card{max-width:none;margin:0;}
-.extras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px;}
-.extras img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#fff;border:1px solid var(--lg);border-radius:var(--r-s);}
+.extras{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;margin-top:20px;}
+.extras img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#fff;border:1px solid var(--lg);border-radius:var(--r-s);}
 @media(max-width:900px){
   .product--masthead .product__grid{grid-template-columns:minmax(0,1fr);gap:30px;}
   .product--masthead .product__about{order:2;}
@@ -703,15 +703,18 @@ a.pagination__item:hover{border-color:var(--pan);color:var(--pan);}
 .uniq-cta__inner{max-width:600px;margin:0 auto;text-align:center;position:relative;z-index:2;}
 .uniq-cta .lede{color:rgba(255,255,255,.82);margin:14px 0 26px;}
 /* Full-width opening image on a unique print's product page. */
-.product-masthead{margin-top:var(--header-h);overflow:hidden;}
-.product-masthead img{display:block;width:100%;height:auto;max-height:70vh;object-fit:cover;object-position:center;}
+/* The room shot fills the width and, where it can, the screen below the header.
+   It is never shown taller than the photo itself, and never cropped harder than
+   1.8:1, so the framed print can't be cut off on a short, wide screen. The crop
+   favours the top because the print hangs in the upper part of the room shots. */
+.product-masthead{margin-top:var(--header-h);overflow:hidden;container-type:inline-size;}
+.product-masthead img{display:block;width:100%;height:min(calc(100vw / var(--mh-ar,1.5)),max(calc(100svh - var(--header-h)),calc(100vw / 1.8)));height:min(calc(100cqw / var(--mh-ar,1.5)),max(calc(100svh - var(--header-h)),calc(100cqw / 1.8)));object-fit:cover;object-position:50% 25%;}
 .product--masthead{padding-top:44px;}
 @media(max-width:1024px){.uniq-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 22px;}}
 @media(max-width:768px){
   .uniq-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px;}
   .uniq__title{font-size:13px;}
   .uniq-cta{border-radius:var(--r-l);margin-bottom:64px;padding:48px var(--gutter);}
-  .product-masthead img{max-height:52vh;}
   .product--masthead{padding-top:28px;}
 }
 
