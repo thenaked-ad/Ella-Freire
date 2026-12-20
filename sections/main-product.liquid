@@ -54,7 +54,78 @@
 {%- assign code = code | strip -%}
 {%- capture edition -%}{%- render 'edition-size', product: product -%}{%- endcapture -%}
 {%- assign edition = edition | strip | times: 1 -%}
-<section class="product">
+{%- comment -%}
+  One large image across the top, for the unique prints: Oz's layout for those
+  pages opens on the piece in a room. It takes one of the product's own images
+  by position, so nothing extra has to be uploaded, and it is worked out below
+  rather than set per product. Numbered prints are untouched.
+{%- endcomment -%}
+{%- comment -%}
+  Descriptions are pasted in from Word/Pages, so they arrive with empty
+  paragraphs and inline font styles. Those are stripped here and neutralised in
+  CSS. The specification list beside them is built from what the theme already
+  knows for certain - city, code, airline, edition, variant options - so the
+  piece reads consistently whatever the pasted copy looks like.
+
+  Captured rather than written in place because a unique print puts this card in
+  the left column, where the gallery normally sits, while every other product
+  keeps it in its own band below.
+{%- endcomment -%}
+{%- liquid
+  assign desc = product.description
+  assign desc = desc | replace: '<p>&nbsp;</p>', '' | replace: '<p> </p>', '' | replace: '<p></p>', '' | replace: '<p><br></p>', '' | replace: '<p><br/></p>', '' | replace: '<p><br /></p>', ''
+  assign desc = desc | strip
+-%}
+{%- capture details_card -%}
+  {%- if desc != blank or product.options_with_values.size > 0 -%}
+  <div class="details__card">
+    <div class="details__head">
+      <span class="eyebrow">Details</span>
+      <h2 class="h2">About this piece</h2>
+    </div>
+    {%- if desc != blank -%}<div class="details__body rte">{{ desc }}</div>{%- endif -%}
+    <dl class="spec">
+        {%- if city != blank -%}
+          <div><dt>Destination</dt><dd>{{ city }}{% if settings.show_code and code != blank %} &middot; {{ code }}{% endif %}</dd></div>
+        {%- endif -%}
+        <div><dt>Airline</dt><dd>{{ airline }}</dd></div>
+        <div><dt>Edition</dt><dd>{% if edition <= 1 %}Unique print{% else %}Edition of {{ edition }}{% endif %}</dd></div>
+        {%- unless product.has_only_default_variant -%}
+          {%- for opt in product.options_with_values -%}
+            <div><dt>{{ opt.name }}</dt><dd>{{ opt.values | join: ' &middot; ' }}</dd></div>
+          {%- endfor -%}
+        {%- endunless -%}
+    </dl>
+  </div>
+  {%- endif -%}
+{%- endcapture -%}
+{%- assign details_card = details_card | strip -%}
+{%- liquid
+  assign mh_n = section.settings.masthead_index | default: 0 | times: 1
+  comment
+    Nothing has to be set per product. A one-off whose first image is a
+    landscape room shot gets the masthead automatically; the numbered prints,
+    whose first image is the tag itself standing upright, do not.
+  endcomment
+  if mh_n == 0 and edition <= 1 and product.images.size > 0
+    assign mh_first = product.images[0]
+    assign mh_ratio = mh_first.width | times: 100 | divided_by: mh_first.height
+    if mh_ratio >= 120
+      assign mh_n = 1
+    endif
+  endif
+  assign mh_img = nil
+  if mh_n > 0
+    assign mh_i = mh_n | minus: 1
+    assign mh_img = product.images[mh_i]
+  endif
+-%}
+{%- if mh_img != blank -%}
+<div class="product-masthead">
+  <img src="{{ mh_img | image_url: width: 2000 }}" srcset="{%- render 'srcset', image: mh_img, widths: '800,1200,1600,2000' -%}" sizes="100vw" alt="{{ mh_img.alt | default: product.title | escape }}" width="2000" height="1333" loading="eager" fetchpriority="high">
+</div>
+{%- endif -%}
+<section class="product{% if mh_img != blank %} product--masthead{% endif %}">
   <div class="container">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="{{ routes.root_url }}">Home</a><span>/</span>
@@ -62,6 +133,9 @@
       <span class="is-current">{{ city }}</span>
     </nav>
     <div class="product__grid">
+      {%- if mh_img != blank -%}
+      <div class="product__about">{{ details_card }}</div>
+      {%- else -%}
       <div class="gallery">
         <div class="gallery-main">
           {%- for image in product.images -%}
@@ -76,6 +150,7 @@
         </div>
         {%- endif -%}
       </div>
+      {%- endif -%}
 
       <div class="buybox">
         <div class="pass">
@@ -141,6 +216,19 @@
             {%- if trust_html != blank -%}<div class="trust">{{ trust_html }}</div>{%- endif -%}
           </div>
         </div>
+        {%- comment -%}
+          The room shot is already the masthead, so the print itself and the
+          close-ups go in a small row beneath the panel.
+        {%- endcomment -%}
+        {%- if mh_img != blank and product.images.size > 1 -%}
+        <div class="extras">
+          {%- for image in product.images -%}
+            {%- unless forloop.index == mh_n -%}
+              <img src="{{ image | image_url: width: 420 }}" srcset="{%- render 'srcset', image: image, widths: '280,420,640' -%}" sizes="(max-width: 900px) 30vw, 200px" alt="{{ image.alt | default: product.title | escape }}" width="420" height="420" loading="lazy">
+            {%- endunless -%}
+          {%- endfor -%}
+        </div>
+        {%- endif -%}
       </div>
     </div>
   </div>
@@ -148,38 +236,12 @@
 </section>
 
 {%- comment -%}
-  Descriptions are pasted in from Word/Pages, so they arrive with empty
-  paragraphs and inline font styles. Those are stripped here and neutralised in
-  CSS. The specification list beside them is built from what the theme already
-  knows for certain - city, code, airline, edition, variant options - so the
-  piece reads consistently whatever the pasted copy looks like.
+  On a unique print the card has already been placed in the left column beside
+  the buy panel, so it is not repeated here.
 {%- endcomment -%}
-{%- liquid
-  assign desc = product.description
-  assign desc = desc | replace: '<p>&nbsp;</p>', '' | replace: '<p> </p>', '' | replace: '<p></p>', '' | replace: '<p><br></p>', '' | replace: '<p><br/></p>', '' | replace: '<p><br /></p>', ''
-  assign desc = desc | strip
--%}
-{%- if desc != blank or product.options_with_values.size > 0 -%}
+{%- if mh_img == blank and details_card != blank -%}
 <section class="details">
-  <div class="container details__card">
-    <div class="details__head">
-      <span class="eyebrow">Details</span>
-      <h2 class="h2">About this piece</h2>
-    </div>
-    {%- if desc != blank -%}<div class="details__body rte">{{ desc }}</div>{%- endif -%}
-    <dl class="spec">
-        {%- if city != blank -%}
-          <div><dt>Destination</dt><dd>{{ city }}{% if settings.show_code and code != blank %} &middot; {{ code }}{% endif %}</dd></div>
-        {%- endif -%}
-        <div><dt>Airline</dt><dd>{{ airline }}</dd></div>
-        <div><dt>Edition</dt><dd>{% if edition <= 1 %}Unique print{% else %}Edition of {{ edition }}{% endif %}</dd></div>
-        {%- unless product.has_only_default_variant -%}
-          {%- for opt in product.options_with_values -%}
-            <div><dt>{{ opt.name }}</dt><dd>{{ opt.values | join: ' &middot; ' }}</dd></div>
-          {%- endfor -%}
-        {%- endunless -%}
-    </dl>
-  </div>
+  {{ details_card }}
 </section>
 {%- endif -%}
 
@@ -203,17 +265,75 @@
 {
   "name": "Product",
   "settings": [
-    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show Buy it now / Shop Pay button", "default": true, "info": "Express checkout under Add to Cart, as on the current site." },
-    { "type": "text", "id": "enquiry_email", "label": "Enquiry email", "info": "Leave empty to use the contact email in Theme settings > Brand." },
-    { "type": "header", "content": "Destination code" },
-    { "type": "paragraph", "content": "The three-letter code above the title is controlled in Theme settings > Product data, so it stays consistent with the collection pages." },
-    { "type": "header", "content": "Detail lines" },
-    { "type": "paragraph", "content": "Shown under the title and beneath the Add to Cart button. Leave any line empty to remove it." },
-    { "type": "text", "id": "meta_1", "label": "Detail line 1", "default": "Printed onto archival fine art paper" },
-    { "type": "text", "id": "meta_2", "label": "Detail line 2", "default": "Signed & numbered" },
-    { "type": "text", "id": "trust_1", "label": "Reassurance 1", "default": "Made to order, 3-4 weeks" },
-    { "type": "text", "id": "trust_2", "label": "Reassurance 2", "default": "Certificate of authenticity" },
-    { "type": "text", "id": "trust_3", "label": "Reassurance 3", "default": "Licensed artwork" }
+    {
+      "type": "range",
+      "id": "masthead_index",
+      "label": "Masthead image",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "default": 0,
+      "info": "Which of the product's images to show full width above the page. 0 shows none."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "Show Buy it now / Shop Pay button",
+      "default": true,
+      "info": "Express checkout under Add to Cart, as on the current site."
+    },
+    {
+      "type": "text",
+      "id": "enquiry_email",
+      "label": "Enquiry email",
+      "info": "Leave empty to use the contact email in Theme settings > Brand."
+    },
+    {
+      "type": "header",
+      "content": "Destination code"
+    },
+    {
+      "type": "paragraph",
+      "content": "The three-letter code above the title is controlled in Theme settings > Product data, so it stays consistent with the collection pages."
+    },
+    {
+      "type": "header",
+      "content": "Detail lines"
+    },
+    {
+      "type": "paragraph",
+      "content": "Shown under the title and beneath the Add to Cart button. Leave any line empty to remove it."
+    },
+    {
+      "type": "text",
+      "id": "meta_1",
+      "label": "Detail line 1",
+      "default": "Printed onto archival fine art paper"
+    },
+    {
+      "type": "text",
+      "id": "meta_2",
+      "label": "Detail line 2",
+      "default": "Signed & numbered"
+    },
+    {
+      "type": "text",
+      "id": "trust_1",
+      "label": "Reassurance 1",
+      "default": "Made to order, 3-4 weeks"
+    },
+    {
+      "type": "text",
+      "id": "trust_2",
+      "label": "Reassurance 2",
+      "default": "Certificate of authenticity"
+    },
+    {
+      "type": "text",
+      "id": "trust_3",
+      "label": "Reassurance 3",
+      "default": "Licensed artwork"
+    }
   ]
 }
 {% endschema %}

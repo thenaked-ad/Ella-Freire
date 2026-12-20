@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "masthead_index": 1
+      }
+    }
+  },
+  "order": ["main"]
+}

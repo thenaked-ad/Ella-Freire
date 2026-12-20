@@ -1,0 +1,60 @@
+{
+  "sections": {
+    "main": {
+      "type": "page-unique-prints",
+      "blocks": {
+        "print_lon": {
+          "type": "print",
+          "settings": {
+            "title": "London (Split Tag)",
+            "code": "LON",
+            "image_asset": "unique-lon.jpg",
+            "note": "Pan Am \u00b7 Unique print",
+            "status": "available"
+          }
+        },
+        "print_mia": {
+          "type": "print",
+          "settings": {
+            "title": "Miami (Split Tag)",
+            "code": "MIA",
+            "image_asset": "unique-mia.jpg",
+            "note": "Pan Am \u00b7 Unique print",
+            "status": "available"
+          }
+        },
+        "print_par": {
+          "type": "print",
+          "settings": {
+            "title": "Paris (Art Deco)",
+            "code": "PAR",
+            "image_asset": "unique-par.jpg",
+            "note": "Pan Am \u00b7 Unique print",
+            "status": "available"
+          }
+        }
+      },
+      "block_order": [
+        "print_lon",
+        "print_mia",
+        "print_par"
+      ],
+      "settings": {
+        "eyebrow": "Unique prints",
+        "headline": "Once Upon a Time",
+        "intro": "Discover Ella Freire's collection of unique, one-off prints, no editions, no repeats, just one opportunity to own something truly original.",
+        "reserved_label": "Reserved",
+        "sold_label": "Sold",
+        "poa_label": "Price on request",
+        "show_enquiry": false,
+        "cta_heading": "Looking for something in particular?",
+        "cta_text": "Tell me the destination and the colours you have in mind, and I will let you know what is coming out of the studio.",
+        "cta_button": "Make an enquiry",
+        "cta_subject": "Unique print enquiry"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
