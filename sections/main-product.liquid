@@ -226,10 +226,49 @@
         <div class="extras" style="--n: {{ ex_n }}">
           {%- for image in product.images -%}
             {%- unless forloop.index == mh_n -%}
-              <img src="{{ image | image_url: width: 420 }}" srcset="{%- render 'srcset', image: image, widths: '280,420,640' -%}" sizes="(max-width: 900px) 30vw, 200px" alt="{{ image.alt | default: product.title | escape }}" width="420" height="560" loading="lazy">
+              <button type="button" class="extras__btn" data-full="{{ image | image_url: width: 2400 }}" data-alt="{{ image.alt | default: product.title | escape }}" aria-label="Enlarge image {{ forloop.index }}"><img src="{{ image | image_url: width: 420 }}" srcset="{%- render 'srcset', image: image, widths: '280,420,640' -%}" sizes="(max-width: 900px) 30vw, 200px" alt="{{ image.alt | default: product.title | escape }}" width="420" height="560" loading="lazy"></button>
             {%- endunless -%}
           {%- endfor -%}
         </div>
+        <dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
+          <button type="button" class="lightbox__close" aria-label="Close">&times;</button>
+          <button type="button" class="lightbox__nav lightbox__nav--prev" aria-label="Previous image">&lsaquo;</button>
+          <img class="lightbox__img" alt="">
+          <button type="button" class="lightbox__nav lightbox__nav--next" aria-label="Next image">&rsaquo;</button>
+        </dialog>
+        <script>
+          (function () {
+            var btns = [].slice.call(document.querySelectorAll('.extras__btn'));
+            var box = document.getElementById('lightbox');
+            if (!btns.length || !box || !box.showModal) return;
+            var img = box.querySelector('.lightbox__img'), i = 0;
+            box.classList.toggle('lightbox--single', btns.length < 2);
+            function show(n) {
+              i = (n + btns.length) % btns.length;
+              img.src = btns[i].dataset.full;
+              img.alt = btns[i].dataset.alt || '';
+            }
+            btns.forEach(function (b, n) {
+              b.addEventListener('click', function () { show(n); box.showModal(); document.body.classList.add('no-scroll'); });
+            });
+            box.addEventListener('close', function () { document.body.classList.remove('no-scroll'); btns[i].focus(); });
+            box.querySelector('.lightbox__close').addEventListener('click', function () { box.close(); });
+            box.querySelector('.lightbox__nav--prev').addEventListener('click', function () { show(i - 1); });
+            box.querySelector('.lightbox__nav--next').addEventListener('click', function () { show(i + 1); });
+            box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+            box.addEventListener('keydown', function (e) {
+              if (e.key === 'ArrowLeft') show(i - 1);
+              if (e.key === 'ArrowRight') show(i + 1);
+            });
+            var x0 = null;
+            box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+            box.addEventListener('touchend', function (e) {
+              if (x0 === null) return;
+              var dx = e.changedTouches[0].clientX - x0; x0 = null;
+              if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1);
+            });
+          })();
+        </script>
         {%- endif -%}
       </div>
     </div>

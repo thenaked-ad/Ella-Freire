@@ -516,6 +516,26 @@ a.pagination__item:hover{border-color:var(--pan);color:var(--pan);}
 .product__about .details__card{max-width:none;margin:0;}
 .extras{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;margin-top:20px;}
 .extras img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#fff;border:1px solid var(--lg);border-radius:var(--r-s);}
+.extras__btn{display:block;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--r-s);transition:opacity .2s;}
+.extras__btn:hover{opacity:.85;}
+.extras__btn:focus-visible{outline:2px solid var(--pan);outline-offset:3px;}
+.lightbox{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;background:rgba(10,18,34,.92);color:#fff;}
+.lightbox[open]{display:flex;align-items:center;justify-content:center;}
+.lightbox::backdrop{background:transparent;}
+.lightbox__img{display:block;max-width:calc(100vw - 160px);max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);width:auto;height:auto;object-fit:contain;border-radius:var(--r-s);}
+.lightbox__close,.lightbox__nav{position:absolute;display:flex;align-items:center;justify-content:center;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:50%;cursor:pointer;transition:background .2s;}
+.lightbox__close:hover,.lightbox__nav:hover{background:rgba(255,255,255,.24);}
+.lightbox__close{top:20px;right:20px;width:44px;height:44px;font-size:28px;line-height:1;}
+.lightbox__nav{top:50%;transform:translateY(-50%);width:52px;height:52px;font-size:34px;line-height:1;padding-bottom:4px;}
+.lightbox__nav--prev{left:20px;}
+.lightbox__nav--next{right:20px;}
+.lightbox--single .lightbox__nav{display:none;}
+@media(max-width:700px){
+  .lightbox__img{max-width:100vw;max-height:calc(100dvh - 140px);border-radius:0;}
+  .lightbox__nav{top:auto;bottom:24px;transform:none;}
+  .lightbox__nav--prev{left:calc(50% - 64px);}
+  .lightbox__nav--next{right:calc(50% - 64px);}
+}
 @media(max-width:900px){
   .product--masthead .product__grid{grid-template-columns:minmax(0,1fr);gap:30px;}
   .product--masthead .product__about{order:2;}
