@@ -19,13 +19,6 @@
             "label": "Pan Am"
           }
         },
-        "collection_link_drWFyt": {
-          "type": "collection_link",
-          "settings": {
-            "collection": "all-products",
-            "label": "ALL"
-          }
-        },
         "collection_link_XEdzUN": {
           "type": "collection_link",
           "settings": {
@@ -60,16 +53,23 @@
             "collection": "pan-am-super-size-tags",
             "label": "Extra Supersize"
           }
+        },
+        "collection_link_drWFyt": {
+          "type": "collection_link",
+          "settings": {
+            "collection": "all-products",
+            "label": "ALL"
+          }
         }
       },
       "block_order": [
         "pan_am",
-        "collection_link_drWFyt",
         "collection_link_XEdzUN",
         "twa",
         "braniff",
         "grand_prix",
-        "supersize"
+        "supersize",
+        "collection_link_drWFyt"
       ],
       "settings": {
         "show_map": true,
